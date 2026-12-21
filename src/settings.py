@@ -1,12 +1,15 @@
-import gspread
 import pprint
+from datetime import date
+
+import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 
 last_entry_file_path = ".last_entry.txt"
 
 # To change every year
-data_file_name = "2026"
-year_offset = -2
+data_file_name = "2027"
+# Monday of week 1 in the sheet (row 3 of the daily sheets, column B of Daily - subActions)
+first_day = date(2027, 1, 4)
 
 # Daily - Data sheet
 daily_data_sheet = "Daily - Data"
@@ -48,16 +51,25 @@ daily_sub_activities_sheet = "Daily - subActions"
 daily_actions_data = {
     # Recupero
     "Sleep": ["time"],
-    # Baseline della vita (mangiare, lavarsi, spostamenti, ecc.)
-    "Operations": ["time"],
+    # Baseline della vita: commissioni, salute, burocrazia, casa (+ mangiare, lavarsi, ecc. in Other)
+    "Operations": [
+        "time",
+        {
+            "Errands": 68,
+            "Health": 69,
+            "Admin": 70,
+            "Home": 71,
+            "Other": 72,
+        },
+    ],
     # Crescita personale
     "Personal Growth": [
         "time",
         {
             "Reading": 15,
             "Planning": 16,
-            "Writing": 17,
-            "Meditation": 18,
+            "Meditation": 17,
+            "Writing": 18,
             "Courses / Webinar": 19,
             "Other": 21,
         },
@@ -76,10 +88,11 @@ daily_actions_data = {
         "time",
         {
             "Run": 3,
-            "Workout": 4,
-            "Hiking": 5,
-            "Yoga": 6,
-            "Bike": 7,
+            "Bike": 4,
+            "Workout": 5,
+            "Hike": 6,
+            "Yoga": 7,
+            "Walking": 8,
             "Other": 9,
         },
     ],
@@ -87,12 +100,10 @@ daily_actions_data = {
     "Side Projects": [
         "time",
         {
-            "Blog": 26,
+            "3D printing": 26,
             "Home": 27,
-            "Family Support": 28,
-            "GAE": 29,
-            "Coding / CTF": 30,
-            "3D printing": 31,
+            "Blog": 28,
+            "Family Support": 29,
             "Other": 32,
         },
     ],
@@ -133,7 +144,15 @@ day_actions_order = [
     "Phone",
     "Sleep",
 ]
-activities_with_sub = ["Personal Growth", "Work", "Side Projects", "Fun", "Sport", "Relationships"]
+activities_with_sub = [
+    "Personal Growth",
+    "Work",
+    "Side Projects",
+    "Fun",
+    "Sport",
+    "Relationships",
+    "Operations",
+]
 
 data_for_check = [
     "Personal Growth",
