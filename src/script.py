@@ -1,4 +1,5 @@
 import os
+import sys
 from datetime import date, datetime, time, timedelta
 
 import settings as st
@@ -7,12 +8,9 @@ from random_tag import random_tag_note
 
 yesterday = datetime.today() - timedelta(days=1)
 chosen_day = datetime.today()
-day_of_the_year = (chosen_day.date() - st.first_day).days
-daily_data_y = day_of_the_year + 3
-week_day = chosen_day.isoweekday()
-weekly_activities_x = day_of_the_year // 7 + 2
-
-sheet = st.google_api_auth()
+# set by update_day_metadata() for the chosen day
+sheet = sheet_name = None
+day_of_the_year = daily_data_y = week_day = weekly_activities_x = 0
 
 
 def main():
@@ -89,7 +87,8 @@ def update_day_metadata():
     Updates global variables related to the currently chosen day.
 
     This function recalculates and updates the following global variables:
-    - day_of_the_year: Days elapsed since `settings.first_day` (0 for the first Monday).
+    - sheet: The yearly file holding the chosen day (opened again only when it changes).
+    - day_of_the_year: Days elapsed since the file's first Monday (0 for the first Monday).
     - daily_data_y: Row of the chosen day in the daily sheets.
     - week_day: The weekday number (1 for Monday, 7 for Sunday).
     - weekly_activities_x: Row of the chosen week in the weekly sheet.
@@ -98,12 +97,29 @@ def update_day_metadata():
     to ensure all related metadata is consistent.
     """
     global chosen_day, week_day, daily_data_y, day_of_the_year, weekly_activities_x
+    global sheet, sheet_name
+    # the questions and the sub-activity rows follow the file: their layout changes every year
+    name, first_day, st.daily_actions_data = sheet_file(chosen_day.date())
+    if name != sheet_name:
+        sheet, sheet_name = st.google_api_auth(name), name
+        print(f"Sheet: {name}")
     # days since the first day of the sheet (0 = first Monday, row 3 / column B)
-    day_of_the_year = (chosen_day.date() - st.first_day).days
+    day_of_the_year = (chosen_day.date() - first_day).days
     daily_data_y = day_of_the_year + 3
     week_day = chosen_day.isoweekday()
     # row of the week in "Weekly - Actions" (row 2 = week 1)
     weekly_activities_x = day_of_the_year // 7 + 2
+
+
+def sheet_file(day):
+    """Yearly file holding `day`: its name, first Monday and sub-activity rows."""
+    started = [(first, name) for name, (first, _) in st.data_files.items() if first <= day]
+    if started:
+        first, name = max(started)
+        if (day - first).days < st.days_per_file:
+            return name, first, st.data_files[name][1]
+    # stop before writing: a day outside the file lands on headers or loops forever
+    sys.exit(f"No sheet for {day}: add its yearly file to settings.data_files")
 
 
 def update_last_day_entry_file():

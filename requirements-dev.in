@@ -2,3 +2,4 @@ commitizen==3.*
 pip-tools==7.*
 pre-commit==3.*
 ruff==0.*
+pytest==8.*
