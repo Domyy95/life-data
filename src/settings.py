@@ -1,12 +1,10 @@
-import gspread
 import pprint
+from datetime import date
+
+import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 
 last_entry_file_path = ".last_entry.txt"
-
-# To change every year
-data_file_name = "2026"
-year_offset = -2
 
 # Daily - Data sheet
 daily_data_sheet = "Daily - Data"
@@ -44,13 +42,10 @@ weekly_data = {
 daily_actions_sheet = "Daily - Actions"
 daily_sub_activities_sheet = "Daily - subActions"
 
-# name: coloumn on sheet, type of data, categories if presents
-daily_actions_data = {
-    # Recupero
+# name: type of data, sub-activities with their row in Daily - subActions (changes every year)
+daily_actions_2026 = {
     "Sleep": ["time"],
-    # Baseline della vita (mangiare, lavarsi, spostamenti, ecc.)
     "Operations": ["time"],
-    # Crescita personale
     "Personal Growth": [
         "time",
         {
@@ -58,6 +53,86 @@ daily_actions_data = {
             "Planning": 16,
             "Writing": 17,
             "Meditation": 18,
+            "Courses / Webinar": 19,
+            "Other": 21,
+        },
+    ],
+    "Work": [
+        "time",
+        {
+            "JobToMe": 48,
+            "Freelance": 49,
+            "Other": 53,
+        },
+    ],
+    "Sport": [
+        "time",
+        {
+            "Run": 3,
+            "Workout": 4,
+            "Hiking": 5,
+            "Yoga": 6,
+            "Bike": 7,
+            "Other": 9,
+        },
+    ],
+    "Side Projects": [
+        "time",
+        {
+            "Blog": 26,
+            "Home": 27,
+            "Family Support": 28,
+            "GAE": 29,
+            "Coding / CTF": 30,
+            "3D printing": 31,
+            "Other": 32,
+        },
+    ],
+    "Relationships": [
+        "time",
+        {
+            "Martina": 58,
+            "Friends": 59,
+            "Family": 60,
+            "Other": 63,
+        },
+    ],
+    "Fun": [
+        "time",
+        {
+            "YouTube": 37,
+            "Board Games": 38,
+            "Movies": 39,
+            "Gaming": 40,
+            "Trips": 41,
+            "Other": 43,
+        },
+    ],
+    "Phone": ["time"],
+}
+
+daily_actions_2027 = {
+    # Recupero
+    "Sleep": ["time"],
+    # Baseline della vita: commissioni, salute, burocrazia, casa (+ mangiare, lavarsi, ecc. in Other)
+    "Operations": [
+        "time",
+        {
+            "Errands": 68,
+            "Health": 69,
+            "Admin": 70,
+            "Home": 71,
+            "Other": 72,
+        },
+    ],
+    # Crescita personale
+    "Personal Growth": [
+        "time",
+        {
+            "Reading": 15,
+            "Planning": 16,
+            "Meditation": 17,
+            "Writing": 18,
             "Courses / Webinar": 19,
             "Other": 21,
         },
@@ -76,10 +151,11 @@ daily_actions_data = {
         "time",
         {
             "Run": 3,
-            "Workout": 4,
-            "Hiking": 5,
-            "Yoga": 6,
-            "Bike": 7,
+            "Bike": 4,
+            "Workout": 5,
+            "Hike": 6,
+            "Yoga": 7,
+            "Walking": 8,
             "Other": 9,
         },
     ],
@@ -87,12 +163,10 @@ daily_actions_data = {
     "Side Projects": [
         "time",
         {
-            "Blog": 26,
+            "3D printing": 26,
             "Home": 27,
-            "Family Support": 28,
-            "GAE": 29,
-            "Coding / CTF": 30,
-            "3D printing": 31,
+            "Blog": 28,
+            "Family Support": 29,
             "Other": 32,
         },
     ],
@@ -121,6 +195,17 @@ daily_actions_data = {
     "Phone": ["time"],
 }
 
+# Yearly files: name -> (first Monday, sub-activity rows). The first Monday is row 3 of the daily
+# sheets and column B of Daily - subActions. Add a line every year and keep the previous one:
+# a file ends after the new year (2026 holds 1-3 Jan 2027).
+data_files = {
+    "2026": (date(2026, 1, 5), daily_actions_2026),
+    "2027": (date(2027, 1, 4), daily_actions_2027),
+}
+days_per_file = 364  # 52 weeks: rows 3-366, TOTAL in row 367
+# The chosen day's file, set by script.update_day_metadata()
+daily_actions_data = daily_actions_2027
+
 daily_actions_start_end_sheet = ["B", "J"]
 day_actions_order = [
     "Personal Growth",
@@ -133,7 +218,15 @@ day_actions_order = [
     "Phone",
     "Sleep",
 ]
-activities_with_sub = ["Personal Growth", "Work", "Side Projects", "Fun", "Sport", "Relationships"]
+activities_with_sub = [
+    "Personal Growth",
+    "Work",
+    "Side Projects",
+    "Fun",
+    "Sport",
+    "Relationships",
+    "Operations",
+]
 
 data_for_check = [
     "Personal Growth",
@@ -214,13 +307,13 @@ ask_sub_data = "In which category is this action?"
 
 
 # Authorize the Google API and get gspead client
-def google_api_auth():
+def google_api_auth(data_file_name):
     scope = [
         "https://www.googleapis.com/auth/drive",
         "https://www.googleapis.com/auth/drive.file",
     ]
-    file_name = "../secret/client_key.json"
-    creds = ServiceAccountCredentials.from_json_keyfile_name(file_name, scope)
+    key_file = "../secret/client_key.json"
+    creds = ServiceAccountCredentials.from_json_keyfile_name(key_file, scope)
     client = gspread.authorize(creds)
     sheet = client.open(data_file_name)
     return sheet
