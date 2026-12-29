@@ -9,10 +9,10 @@ import settings
 @pytest.mark.parametrize(
     "day, file, row, column, week_row, printing_3d_row",
     [
-        (date(2027, 1, 3), "2026", 366, "NA", 53, 31),  # last day of the 2026 file
         (date(2027, 1, 4), "2027", 3, "B", 2, 26),
         (date(2027, 1, 10), "2027", 9, "H", 2, 26),
         (date(2027, 1, 11), "2027", 10, "I", 3, 26),
+        (date(2028, 1, 2), "2027", 366, "NA", 53, 26),  # last day of the 2027 file
     ],
 )
 def test_cells_of_the_day(monkeypatch, day, file, row, column, week_row, printing_3d_row):
@@ -31,7 +31,7 @@ def test_cells_of_the_day(monkeypatch, day, file, row, column, week_row, printin
     assert settings.daily_actions_data["Side Projects"][1]["3D printing"] == printing_3d_row
 
 
-@pytest.mark.parametrize("day", [date(2026, 1, 4), date(2028, 1, 3)])
+@pytest.mark.parametrize("day", [date(2027, 1, 3), date(2028, 1, 3)])
 def test_day_without_file_stops(day):
     with pytest.raises(SystemExit):
         script.sheet_file(day)

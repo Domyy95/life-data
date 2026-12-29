@@ -43,74 +43,6 @@ daily_actions_sheet = "Daily - Actions"
 daily_sub_activities_sheet = "Daily - subActions"
 
 # name: type of data, sub-activities with their row in Daily - subActions (changes every year)
-daily_actions_2026 = {
-    "Sleep": ["time"],
-    "Operations": ["time"],
-    "Personal Growth": [
-        "time",
-        {
-            "Reading": 15,
-            "Planning": 16,
-            "Writing": 17,
-            "Meditation": 18,
-            "Courses / Webinar": 19,
-            "Other": 21,
-        },
-    ],
-    "Work": [
-        "time",
-        {
-            "JobToMe": 48,
-            "Freelance": 49,
-            "Other": 53,
-        },
-    ],
-    "Sport": [
-        "time",
-        {
-            "Run": 3,
-            "Workout": 4,
-            "Hiking": 5,
-            "Yoga": 6,
-            "Bike": 7,
-            "Other": 9,
-        },
-    ],
-    "Side Projects": [
-        "time",
-        {
-            "Blog": 26,
-            "Home": 27,
-            "Family Support": 28,
-            "GAE": 29,
-            "Coding / CTF": 30,
-            "3D printing": 31,
-            "Other": 32,
-        },
-    ],
-    "Relationships": [
-        "time",
-        {
-            "Martina": 58,
-            "Friends": 59,
-            "Family": 60,
-            "Other": 63,
-        },
-    ],
-    "Fun": [
-        "time",
-        {
-            "YouTube": 37,
-            "Board Games": 38,
-            "Movies": 39,
-            "Gaming": 40,
-            "Trips": 41,
-            "Other": 43,
-        },
-    ],
-    "Phone": ["time"],
-}
-
 daily_actions_2027 = {
     # Recupero
     "Sleep": ["time"],
@@ -196,10 +128,9 @@ daily_actions_2027 = {
 }
 
 # Yearly files: name -> (first Monday, sub-activity rows). The first Monday is row 3 of the daily
-# sheets and column B of Daily - subActions. Add a line every year and keep the previous one:
-# a file ends after the new year (2026 holds 1-3 Jan 2027).
+# sheets and column B of Daily - subActions. Add a line every year; drop the previous one only
+# after its days in the new year are entered (2027 holds 1-2 Jan 2028).
 data_files = {
-    "2026": (date(2026, 1, 5), daily_actions_2026),
     "2027": (date(2027, 1, 4), daily_actions_2027),
 }
 days_per_file = 364  # 52 weeks: rows 3-366, TOTAL in row 367
